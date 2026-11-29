@@ -1,6 +1,6 @@
 # 首批行情迁移与验收说明
 
-状态：供用户审阅，尚未安装或启动 PostgreSQL，未执行 SQL。当前环境未发现 psql 或 docker。此交付不是 #2 全部完成的声明。
+状态：2026-11-29 用户授权后，已在本机 PostgreSQL 19.0 创建 risk_management 数据库并执行九表迁移。独立测试库结构测试通过，初始空库备份已恢复到另一独立测试库且结构测试通过。此交付不是 #2 全部完成的声明。
 
 审阅对象：[DDL](../db/migrations/0001_market_data.sql)、[字段字典](market-data-field-dictionary.md)、[结构测试](../tests/sql/0001_market_data.sql)。PostgreSQL 16+ 是本草稿测试目标，尚未最终选定部署版本。
 
@@ -27,4 +27,13 @@ psql "$TEST_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f tests/sql/0001_market_data.sq
 
 ## 尚未实现
 
-实际数据库验证、241 行导入器、手动采集与重试、覆盖查询、处理更正影响追踪、每日首次成功同步后的备份及七日四周保留策略。上述功能在后续阶段验收，不能以本次 DDL 交付视为已完成。SQL 没有应用语言类型检查器；后端代码尚未创建。
+并发写入与封存验证、241 行导入器、手动采集与重试、覆盖查询、处理更正影响追踪、每日首次成功同步后的备份及七日四周保留策略。上述功能在后续阶段验收，不能以本次 DDL 交付视为已完成。SQL 没有应用语言类型检查器；后端代码尚未创建。
+
+## 本机执行记录（2026-11-29）
+
+- 服务器：localhost:5432，PostgreSQL 19.0；维护用户 postgres。认证材料仅在用户本地配置中。
+- 正式库：risk_management，schema：market_data；九表创建成功，尚无真实行情或合成测试行。
+- 测试库：risk_management_schema_test；完整 tests/sql/0001_market_data.sql 通过，合成测试事务回滚。
+- PostgreSQL 19 对 RESTRICT 删除返回 SQLSTATE 23001；测试按服务器版本兼容旧版 23503，实际删除限制未改变。
+- 初始备份：~/RiskManagement/backups/schema-0001-initial.dump；恢复库 risk_management_restore_test。pg_restore 成功，恢复后完整结构测试通过。这只验证初始空库结构恢复，不代表真实行情恢复已经验收。
+- 新建空库无既有业务数据，因此无需迁移前业务数据备份。并发验证、真实样本导入和数据备份保留策略仍待后续实施。
