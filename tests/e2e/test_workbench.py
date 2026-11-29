@@ -104,6 +104,41 @@ class WorkbenchTest(unittest.TestCase):
         self.page.get_by_label('查看', exact=True).select_option('watchlist')
         expect(self.page.locator('#positions')).to_contain_text('暂无数据')
 
+    def test_update_in_progress_keeps_previous_results(self):
+        self.visit(self.fixture())
+        pending = []
+        self.page.route('**/state.json', lambda route: pending.append(route))
+        self.page.get_by_role('button', name='刷新状态').click()
+        expect(self.page.get_by_role('status')).to_contain_text('更新中')
+        expect(self.page.locator('#risk')).to_contain_text('1,200.00')
+        expect(self.page.locator('#risk')).to_contain_text('2026-11-26 15:00')
+        expect(self.page.get_by_role('button', name='刷新状态')).to_be_disabled()
+        self.page.wait_for_timeout(100)
+        pending[0].fulfill(json=self.fixture())
+        expect(self.page.get_by_role('status')).to_contain_text('状态已读取')
+
+    def test_normal_risk_is_explicit_and_missing_values_are_not_zero(self):
+        state = self.fixture()
+        state['alerts'] = []
+        state['risk'].update(status='正常', reason='当前未超限')
+        self.visit(state)
+        expect(self.page.get_by_label('风险关注')).to_contain_text('正常')
+        expect(self.page.get_by_role('row').filter(has_text='测试证券0')).to_contain_text('—')
+
+    def test_blank_draft_fields_report_errors_inside_dialog(self):
+        self.visit()
+        self.page.get_by_role('button', name='新建调整草稿').click()
+        self.page.get_by_label('证券代码', exact=True).fill('   ')
+        self.page.get_by_label('方案名称', exact=True).fill('测试方案')
+        self.page.get_by_label('目标权重 / %', exact=True).fill('10')
+        self.page.get_by_role('button', name='保存草稿').click()
+        expect(self.page.get_by_label('证券代码', exact=True)).to_be_focused()
+        self.assertIn('非空', self.page.get_by_label('证券代码', exact=True).evaluate('(element) => element.validationMessage'))
+        self.page.get_by_label('证券代码', exact=True).fill('000001')
+        self.page.get_by_role('button', name='保存草稿').click()
+        expect(self.page.get_by_role('dialog')).not_to_be_visible()
+        expect(self.page.locator('#proposal-list')).to_contain_text('测试方案')
+
     def test_narrow_screen_and_keyboard_drawer(self):
         self.page.set_viewport_size({'width':390,'height':844})
         self.visit(self.fixture())

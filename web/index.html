@@ -1,9 +1,182 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>风险工作台 · RISK / LAB</title><link rel="stylesheet" href="styles.css"><script src="app.js" defer></script></head>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>风险工作台 · RISK / LAB</title>
+<link rel="stylesheet" href="styles.css">
+<script src="app.js" defer>
+</script>
+</head>
 <body>
 <a class="skip" href="#workspace">跳至工作区</a>
-<aside class="sidebar"><a class="brand" href="#overview">RISK<span>/ LAB</span></a><p class="secondary">个人模拟持仓管理</p><nav aria-label="工作区"><a href="#overview" aria-current="page">总览工作台</a><a href="#positions">持仓与自选池</a><a href="#risk">风险记录</a><a href="#proposals">调整方案</a><a href="#execution">订单与成交</a><a href="#settings">数据与方法</a></nav><div class="sidebar-foot">A 股 · 日频<br>模拟账户 / 非券商交易</div></aside>
-<main id="workspace"><header id="context"></header><div class="content" id="overview"><div class="heading"><div><p class="eyebrow">PORTFOLIO / OVERVIEW</p><h1>组合工作台</h1><p class="secondary">持仓、风险与调整，在同一时点审视。</p></div><button id="refresh">刷新状态</button></div><p id="feedback" role="status" aria-live="polite"></p><section id="attention" aria-label="风险关注"></section><section class="metrics" id="metrics" aria-label="组合快照"></section><div class="columns"><div><section class="panel" id="positions"><div class="panelhead"><h2>持仓与自选池</h2><span class="secondary">成员资格相互独立</span></div><div class="toolbar"><label>查看 <select id="list-kind" aria-label="查看"><option value="positions">模拟持仓</option><option value="watchlist">自选池</option></select></label><label class="search">筛选 <input id="filter" type="search" placeholder="证券代码 / 名称"></label></div><div class="table-scroll" tabindex="0" aria-label="证券列表"><table><thead><tr><th>证券 / 代码</th><th>持有数量</th><th>市值 / 元</th><th>权重</th><th>涨跌幅</th><th>状态</th><th>操作</th></tr></thead><tbody id="rows"></tbody></table></div><p class="footnote">自选池成员资格不改变持仓；持仓仅在模拟成交后更新。</p></section><section class="panel" id="risk"><div class="panelhead"><h2>风险记录</h2><select id="series" aria-label="风险序列"><option>账户风险记录</option><option>假设组合风险序列</option></select></div><div class="pad"><div class="risk-summary"><div><span class="secondary">VaR / 元</span><strong id="risk-value">—</strong></div><div id="risk-state"></div></div><div id="chart"></div><div class="chart-foot"><span>风险期限：20 个交易日（暂定）</span><span>预测跨度：下一交易日</span></div><p class="secondary">指标预测区间表示指标值的不确定性，不是组合损失区间。</p></div></section></div><div><section class="panel" id="proposals"><div class="panelhead"><h2>调整方案</h2><span class="label">试算 / 未执行</span></div><div class="pad"><p>固定数据时点、版本与方法口径，比较目标配置。</p><div id="proposal-list"></div><button id="new-proposal" class="primary">新建调整草稿</button><p class="secondary">确认方案只生成模拟订单，成交后才改变持仓。</p></div></section><section class="panel" id="settings"><div class="panelhead"><h2>数据与方法</h2></div><div class="pad"><dl><div><dt>行情接入</dt><dd>尚未配置</dd></div><div><dt>VaR 方法</dt><dd>尚未配置</dd></div><div><dt>指标预测</dt><dd>尚未实现</dd></div><div><dt>数据快照</dt><dd id="snapshot">—</dd></div></dl><details><summary>方法参数与可追溯性</summary><p>置信水平、历史窗口及模型参数待确认。算法未配置时不提供试算结果。</p><p>历史研究回放的输入未必是历史当时发布的版本。</p></details></div></section></div></div><section class="panel" id="execution"><div class="panelhead"><h2>执行跟踪</h2><span class="secondary">订单意图与成交结果分别记录</span></div><div class="execution-grid"><div><h3>模拟订单</h3><p>暂无数据 · 交易服务尚未接入</p></div><div><h3>模拟成交</h3><p>暂无数据 · 持仓未发生变化</p></div></div></section><footer>RISK / LAB <span>本地工作台 · 风险方法与交易规则待配置</span></footer></div></main>
-<dialog id="drawer" aria-labelledby="drawer-title"><div class="drawer-top"><span class="eyebrow">WORKSPACE / DETAILS</span><button id="close-drawer" aria-label="关闭详情">关闭 ×</button></div><div id="drawer-content"></div></dialog>
-</body></html>
+<aside class="sidebar">
+<a class="brand" href="#overview">RISK<span>/ LAB</span>
+</a>
+<p class="secondary">个人模拟持仓管理</p>
+<nav aria-label="工作区">
+<a href="#overview" aria-current="page">总览工作台</a>
+<a href="#positions">持仓与自选池</a>
+<a href="#risk">风险记录</a>
+<a href="#proposals">调整方案</a>
+<a href="#execution">订单与成交</a>
+<a href="#settings">数据与方法</a>
+</nav>
+<div class="sidebar-foot">A 股 · 日频<br>模拟账户 / 非券商交易</div>
+</aside>
+<main id="workspace">
+<header id="context">
+</header>
+<div class="content" id="overview">
+<div class="heading">
+<div>
+<p class="eyebrow">PORTFOLIO / OVERVIEW</p>
+<h1>组合工作台</h1>
+<p class="secondary">持仓、风险与调整，在同一时点审视。</p>
+</div>
+<button id="refresh">刷新状态</button>
+</div>
+<p id="feedback" role="status" aria-live="polite">
+</p>
+<section id="attention" aria-label="风险关注">
+</section>
+<section class="metrics" id="metrics" aria-label="组合快照">
+</section>
+<div class="columns">
+<div>
+<section class="panel" id="positions">
+<div class="panelhead">
+<h2>持仓与自选池</h2>
+<span class="secondary">成员资格相互独立</span>
+</div>
+<div class="toolbar">
+<label>查看 <select id="list-kind" aria-label="查看">
+<option value="positions">模拟持仓</option>
+<option value="watchlist">自选池</option>
+</select>
+</label>
+<label class="search">筛选 <input id="filter" type="search" placeholder="证券代码 / 名称">
+</label>
+</div>
+<div class="table-scroll" tabindex="0" aria-label="证券列表">
+<table>
+<thead>
+<tr>
+<th>证券 / 代码</th>
+<th>持有数量</th>
+<th>市值 / 元</th>
+<th>权重</th>
+<th>涨跌幅</th>
+<th>状态</th>
+<th>操作</th>
+</tr>
+</thead>
+<tbody id="rows">
+</tbody>
+</table>
+</div>
+<p class="footnote">自选池成员资格不改变持仓；持仓仅在模拟成交后更新。</p>
+</section>
+<section class="panel" id="risk">
+<div class="panelhead">
+<h2>风险记录</h2>
+<select id="series" aria-label="风险序列">
+<option>账户风险记录</option>
+<option>假设组合风险序列</option>
+</select>
+</div>
+<div class="pad">
+<div class="risk-summary">
+<div>
+<span class="secondary">VaR / 元</span>
+<strong id="risk-value">—</strong>
+</div>
+<div id="risk-state">
+</div>
+</div>
+<div id="chart">
+</div>
+<div class="chart-foot">
+<span>风险期限：20 个交易日（暂定）</span>
+<span>预测跨度：下一交易日</span>
+</div>
+<p class="secondary">指标预测区间表示指标值的不确定性，不是组合损失区间。</p>
+</div>
+</section>
+</div>
+<div>
+<section class="panel" id="proposals">
+<div class="panelhead">
+<h2>调整方案</h2>
+<span class="label">试算 / 未执行</span>
+</div>
+<div class="pad">
+<p>固定数据时点、版本与方法口径，比较目标配置。</p>
+<div id="proposal-list">
+</div>
+<button id="new-proposal" class="primary">新建调整草稿</button>
+<p class="secondary">确认方案只生成模拟订单，成交后才改变持仓。</p>
+</div>
+</section>
+<section class="panel" id="settings">
+<div class="panelhead">
+<h2>数据与方法</h2>
+</div>
+<div class="pad">
+<dl>
+<div>
+<dt>行情接入</dt>
+<dd>尚未配置</dd>
+</div>
+<div>
+<dt>VaR 方法</dt>
+<dd>尚未配置</dd>
+</div>
+<div>
+<dt>指标预测</dt>
+<dd>尚未实现</dd>
+</div>
+<div>
+<dt>数据快照</dt>
+<dd id="snapshot">—</dd>
+</div>
+</dl>
+<details>
+<summary>方法参数与可追溯性</summary>
+<p>置信水平、历史窗口及模型参数待确认。算法未配置时不提供试算结果。</p>
+<p>历史研究回放的输入未必是历史当时发布的版本。</p>
+</details>
+</div>
+</section>
+</div>
+</div>
+<section class="panel" id="execution">
+<div class="panelhead">
+<h2>执行跟踪</h2>
+<span class="secondary">订单意图与成交结果分别记录</span>
+</div>
+<div class="execution-grid">
+<div>
+<h3>模拟订单</h3>
+<p>暂无数据 · 交易服务尚未接入</p>
+</div>
+<div>
+<h3>模拟成交</h3>
+<p>暂无数据 · 持仓未发生变化</p>
+</div>
+</div>
+</section>
+<footer>RISK / LAB <span>本地工作台 · 风险方法与交易规则待配置</span>
+</footer>
+</div>
+</main>
+<dialog id="drawer" aria-labelledby="drawer-title">
+<div class="drawer-top">
+<span class="eyebrow">WORKSPACE / DETAILS</span>
+<button id="close-drawer" aria-label="关闭详情">关闭 ×</button>
+</div>
+<div id="drawer-content">
+</div>
+</dialog>
+</body>
+</html>
